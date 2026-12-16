@@ -1,0 +1,56 @@
+﻿@model MovieDetailsViewModel
+<h2>@Model.Movie.Name <small>(@Model.Movie.Genre?.Name)</small></h2>
+<p>Disponible : @(Model.Movie.IsAvailable ? "Oui" : "Non")</p>
+<p>Note moyenne : <strong>@Model.AverageRating.ToString("0.0")</strong> / 5</p>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (Model.Movie.IsAvailable)
+{
+    <form asp-action="Rent" method="post">
+        <input type="hidden" name="movieId" value="@Model.Movie.Id" />
+        <select name="customerId" class="form-control" asp-items="Model.Customers"></select>
+        <button type="submit" class="btn btn-success mt-2">Louer</button>
+    </form>
+}
+else
+{
+    <span class="badge bg-secondary">Indisponible</span>
+}
+
+<hr />
+<h4>Avis</h4>
+@if (!Model.Reviews.Any())
+{
+    <p>Aucun avis pour le moment.</p>
+}
+@foreach (var r in Model.Reviews)
+{
+    <div class="border p-2 mb-2">
+        <strong>@r.Author</strong> – @r.Rating/5
+        @if (r.IsSpoiler) { <span class="badge bg-warning text-dark">Spoiler</span> }
+        <p>@r.Comment</p>
+        <small>@string.Join(", ", r.Tags)</small>
+    </div>
+}
+
+<h4>Donner un avis</h4>
+<form asp-action="AddReview" method="post">
+    <input type="hidden" name="MovieId" value="@Model.Movie.Id" />
+    <input name="Author" class="form-control mb-2" placeholder="Votre nom" />
+    <input name="Rating" type="number" min="1" max="5" class="form-control mb-2" placeholder="Note (1-5)" />
+    <textarea name="Comment" class="form-control mb-2" placeholder="Commentaire"></textarea>
+    <input name="tags" class="form-control mb-2" placeholder="Étiquettes séparées par des virgules" />
+    <input name="Language" class="form-control mb-2" placeholder="Langue (fr, en...)" />
+    <label><input type="checkbox" name="IsSpoiler" value="true" /> Spoiler</label><br />
+    <button type="submit" class="btn btn-primary mt-2">Envoyer</button>
+</form>
+
+<p><a asp-action="Index">Retour</a></p>

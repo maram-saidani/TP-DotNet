@@ -1,0 +1,15 @@
+﻿@model IEnumerable<Movie>
+<h2>Films</h2>
+<p><a asp-action="Create">Nouveau film</a></p>
+<table class="table">
+    <tr><th>Nom</th><th>Genre</th><th>Disponible</th><th></th></tr>
+    @foreach (var m in Model)
+    {
+        <tr>
+            <td>@m.Name</td>
+            <td>@m.Genre?.Name</td>
+            <td>@(m.IsAvailable ? "Oui" : "Non")</td>
+            <td><a asp-action="Details" asp-route-id="@m.Id">Détails</a></td>
+        </tr>
+    }
+</table>

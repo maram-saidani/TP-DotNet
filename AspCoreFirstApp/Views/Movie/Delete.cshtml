@@ -1,0 +1,14 @@
+﻿@model AspCoreFirstApp.Models.Movie
+@{
+    ViewData["Title"] = "Supprimer un film";
+}
+
+<h2>Supprimer ce film ?</h2>
+<div class="card p-3 mb-3" style="max-width:400px">
+    <p class="mb-1"><strong>Nom :</strong> @Model.Name</p>
+    <p class="mb-0"><strong>Genre :</strong> @Model.Genre?.Name</p>
+</div>
+<form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+    <button class="btn btn-danger">Confirmer la suppression</button>
+    <a asp-action="Index" class="btn btn-link">Annuler</a>
+</form>
