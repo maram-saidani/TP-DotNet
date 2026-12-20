@@ -1,0 +1,61 @@
+﻿@model IReadOnlyList<MovieListItemVm>
+@{
+    ViewData["Title"] = "Catalogue";
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<h2>Catalogue</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="Titre" />
+    </div>
+    <div class="col-auto">
+        <select name="genreId" class="form-select" asp-items="(SelectList)ViewBag.Genres">
+            <option value="">Tous les genres</option>
+        </select>
+    </div>
+    <div class="col-auto pt-2">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="onlyAvailable"
+                   name="onlyAvailable" value="true" checked="@((bool)ViewBag.OnlyAvailable)" />
+            <label class="form-check-label" for="onlyAvailable">Disponibles seulement</label>
+        </div>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary">Filtrer</button>
+    </div>
+</form>
+
+<table class="table">
+    <thead>
+        <tr><th>Titre</th><th>Genre</th><th>Disponible</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td><a asp-action="Details" asp-route-id="@m.Id">@m.Name</a></td>
+                <td>@m.GenreName</td>
+                <td>@(m.IsAvailable ? "Oui" : "Non")</td>
+                <td class="d-flex gap-2">
+                    @if (isAuth && m.IsAvailable)
+                    {
+                        <form asp-controller="Rental" asp-action="Louer" asp-route-movieId="@m.Id" method="post">
+                            <button class="btn btn-sm btn-success">Louer</button>
+                        </form>
+                    }
+                    @if (isAdmin)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@m.Id">Modifier</a>
+                        <form asp-action="Delete" asp-route-id="@m.Id" method="post"
+                              onsubmit="return confirm('Supprimer ce film ?');">
+                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

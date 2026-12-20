@@ -1,0 +1,26 @@
+﻿@model IReadOnlyList<Genre>
+@{
+    ViewData["Title"] = "Genres";
+}
+
+<h2>Genres</h2>
+<a class="btn btn-primary mb-3" asp-action="Create">Nouveau genre</a>
+
+<table class="table">
+    <thead><tr><th>Nom</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var g in Model)
+        {
+            <tr>
+                <td>@g.Name</td>
+                <td class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@g.Id">Modifier</a>
+                    <form asp-action="Delete" asp-route-id="@g.Id" method="post"
+                          onsubmit="return confirm('Supprimer ce genre ?');">
+                        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
